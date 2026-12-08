@@ -105,7 +105,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="box" id="vinc"></div>
   <h2 class="sh">Reservas e cofrinhos <button data-go="planejar">Ver todos</button></h2>
   <div class="hs" id="cofmini"></div>
-  <h2 class="sh">Faturas do mês <button data-go="agenda">Agenda</button></h2>
+  <h2 class="sh">Faturas do mês <button data-go="importar">Importar fatura</button></h2>
   <div class="tiles" id="fats" style="margin-top:8px"></div>
   <h2 class="sh">Gastos por categoria</h2>
   <p class="mut small" style="margin:0 2px">Barra = este mês · traço = média dos 6 meses anteriores.</p>
@@ -130,6 +130,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 <section class="view" id="v-lancamentos" hidden>
   <div class="tiles" id="ltiles" style="margin-top:0"></div>
+  <div class="row"><button class="pbtn gh" data-go="importar">Importar fatura do cartão</button></div>
   <div class="fchips" id="fchips" role="group" aria-label="Filtro" style="margin-top:16px">
     <button data-f="tudo" aria-pressed="true">Tudo</button><button data-f="receita" aria-pressed="false">Receitas</button><button data-f="avista" aria-pressed="false">À vista</button><button data-f="cartao" aria-pressed="false">Cartão</button><button data-f="cofre" aria-pressed="false">Cofrinhos</button>
   </div>
@@ -149,7 +150,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 <section class="view" id="v-agenda" hidden>
   <div class="tiles" id="atiles" style="margin-top:0"></div>
-  <h2 class="sh">Contas e faturas</h2>
+  <h2 class="sh">Contas e faturas <button data-go="importar">Importar fatura</button></h2>
   <div class="list" id="alist"></div>
   <h2 class="sh">Recebimentos</h2>
   <div class="list" id="rlist"></div>
@@ -192,7 +193,7 @@ textarea{width:100%;height:100px;border:1px solid var(--line);border-radius:12px
 <section class="view" id="v-mais" hidden>
   <h2 class="sh" style="margin-top:0">Contas bancárias <button data-act="new" data-mode="banco">+ Adicionar</button></h2>
   <div class="box" id="maccs" style="margin-top:6px"></div>
-  <h2 class="sh">Cartões de crédito <button data-act="new" data-mode="cartao">+ Adicionar</button></h2>
+  <h2 class="sh">Cartões de crédito <span><button data-go="importar">Importar fatura</button> <button data-act="new" data-mode="cartao">+ Adicionar</button></span></h2>
   <div class="box" id="mcards" style="margin-top:6px"></div>
   <h2 class="sh">Receitas e contas mensais <button data-act="new" data-mode="conta">+ Conta</button></h2>
   <div class="box" id="mrec" style="margin-top:6px"></div>
@@ -204,6 +205,32 @@ textarea{width:100%;height:100px;border:1px solid var(--line);border-radius:12px
     <label class="small mut" style="display:block;margin-top:16px">Ou cole aqui um backup em texto<textarea id="imp"></textarea></label>
     <div class="row"><button class="pbtn gh" data-act="import">Restaurar texto colado</button></div>
     <p class="small mut" id="lastbk" style="margin:12px 0 0"></p></div>
+</section>
+<style>
+.ib{margin-top:0}.ib .fg{margin-bottom:4px}
+.ib details{margin-top:14px}.ib summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--rose)}
+.ir{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px 10px;align-items:start;padding:12px 16px;border-top:1px solid var(--line)}
+.ir:first-child{border-top:0}.ir.off{opacity:.55}
+.ir input[type=checkbox]{width:24px;height:24px;accent-color:var(--rose);margin:10px 0 0}
+.ir .dsc{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px;font-weight:600}
+.ir .mt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mut);margin-top:6px}
+.ir .pc{width:5.2em;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px;font-size:16px}
+.ir .vl{font-weight:800;padding-top:9px;text-align:right}
+.ir select{grid-column:2/-1;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px}
+.tg{font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;background:var(--yel);color:var(--ink)}.tg.d{background:var(--mint)}.tg.c{background:var(--blue)}
+.ibar{position:sticky;bottom:84px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 18px rgb(0 0 0/.1)}
+</style>
+<section class="view" id="v-importar" hidden>
+  <p class="mut" style="margin:0 2px 14px">Traga a fatura do banco: o app lê as compras, separa as parcelas, sugere a categoria e avisa o que já estava lançado. Você revisa antes de salvar.</p>
+  <div class="box ib">
+    <div class="fg"><label>Cartão<select id="i-card"></select></label><label>Fatura que vence em<input type="month" id="i-due"></label></div>
+    <div class="row"><label class="pbtn" style="display:inline-flex;align-items:center;cursor:pointer">Escolher arquivo da fatura<input type="file" id="i-file" accept=".csv,.ofx,.qfx,.pdf,.txt,text/csv,application/pdf,text/plain" style="display:none"></label><span class="small mut">CSV, OFX ou PDF</span></div>
+    <div id="i-pw" hidden><div class="fg" style="margin-top:12px"><label class="w">Este PDF tem senha (muitos bancos usam parte do CPF)<input type="password" id="i-pwv" autocomplete="off"></label></div><div class="row"><button class="pbtn gh" data-act="ipdf">Abrir PDF</button></div></div>
+    <details><summary>Ou cole o texto da fatura</summary><textarea id="i-txt" placeholder="04/12  POSTO SHELL         220,00&#10;06/12  RESTAURANTE SABOR  148,00&#10;20/11  MAGAZINE LUIZA 02/10  420,00"></textarea><div class="row"><button class="pbtn gh" data-act="itxt">Ler texto colado</button></div></details>
+    <p class="small" id="i-msg" style="margin:10px 0 0" role="status"></p>
+    <details class="small"><summary>Onde consigo o arquivo?</summary><p class="mut" style="margin:0">No app ou no site do banco, abra a fatura do cartão e procure opções como “Exportar”, “Baixar PDF”, “Enviar por e-mail” ou “OFX”. O Nubank costuma enviar a fatura em CSV por e-mail; outros bancos geralmente oferecem PDF ou OFX. Se só conseguir ver na tela, selecione o texto, copie e cole acima. Nada sai do seu aparelho: a leitura acontece aqui mesmo.</p></details>
+  </div>
+  <div id="i-res"></div>
 </section>
 </main>
 
@@ -329,7 +356,7 @@ const CATS=['Moradia','Alimentação','Transporte','Saúde','Educação','Lazer'
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
 const CORES=['peach','blue','pink','yel','lav','mint'];
-const VIEWS={inicio:'Início',lancamentos:'Lançamentos',agenda:'Agenda',planejar:'Planejar',mais:'Mais'};
+const VIEWS={inicio:'Início',lancamentos:'Lançamentos',agenda:'Agenda',planejar:'Planejar',mais:'Mais',importar:'Importar fatura'};
 const brl=v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const brl0=v=>Math.round(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -342,7 +369,7 @@ const lastDay=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 
-function migrate(){for(const k of['cards','rec','lanc','cofs','movs'])S[k]=Array.isArray(S[k])?S[k]:[];S.st=S.st||{};S.accs=Array.isArray(S.accs)?S.accs:[];if(!S.accs.length)S.accs.push({id:'a1',nome:'Conta principal',ini:0})}
+function migrate(){for(const k of['cards','rec','lanc','cofs','movs'])S[k]=Array.isArray(S[k])?S[k]:[];S.st=S.st||{};S.regras=S.regras&&typeof S.regras==='object'?S.regras:{};S.accs=Array.isArray(S.accs)?S.accs:[];if(!S.accs.length)S.accs.push({id:'a1',nome:'Conta principal',ini:0})}
 const accOf=id=>S.accs.some(a=>a.id===id)?id:S.accs[0].id;
 const accN=id=>S.accs.find(a=>a.id===accOf(id)).nome;
 const card=id=>S.cards.find(c=>c.id===id);
@@ -368,7 +395,7 @@ function calc(ym){
   for(const l of S.lanc){
     if(l.kind==='renda'){if(l.data.slice(0,7)===ym)R.rendas.push({key:null,id:l.id,desc:l.desc,valor:l.valor,fonte:l.fonte,dia:+l.data.slice(8),ok:l.data<=today,acc:accOf(l.acc)});continue}
     if(l.forma==='avista'){if(l.data.slice(0,7)===ym)R.gav.push({l,ok:l.data<=today,acc:accOf(l.acc)});continue}
-    const c=card(l.forma);if(!c)continue;const n=Math.max(1,l.parc||1),base=dueOf(c,l.data);
+    const c=card(l.forma);if(!c)continue;const n=Math.max(1,l.parc||1),base=l.due||dueOf(c,l.data);
     for(let i=0;i<n;i++)if(addM(base,i)===ym)addFat(c.id,{desc:l.desc,valor:l.valor/n,cat:l.cat,info:n>1?`${i+1}/${n}`:'',dt:l.data});
   }
   for(const m of S.movs)if(m.acc&&m.data.slice(0,7)===ym)R.guard+=m.valor;
@@ -509,8 +536,8 @@ function renderMais(){
 }
 
 function render(){MEMO={};$('#mlabel').textContent=mShort(cur);$('#vtitle').textContent=VIEWS[view];
-  for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('.nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  ({inicio:renderInicio,lancamentos:renderLanc,agenda:renderAgenda,planejar:renderPlanejar,mais:()=>renderMais()})[view]();keepUI()}
+  for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$('.fab').hidden=view==='importar';$$('.nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  ({inicio:renderInicio,lancamentos:renderLanc,agenda:renderAgenda,planejar:renderPlanejar,mais:()=>renderMais(),importar:renderImp})[view]();keepUI()}
 function go(v){view=v;try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}render();scrollTo(0,0)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS[h]&&h!==view){view=h;render()}});
 
@@ -574,9 +601,10 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
       if(mode==='receita'&&$('#f-rec').checked){const o={kind:'renda',nome:desc,valor,fonte:$('#f-fonte').value,dia:+data.slice(8),inicio:data.slice(0,7),acc};
         if(ed?.type==='rec')Object.assign(S.rec.find(r=>r.id===ed.id),o);else{if(ed)S.lanc=S.lanc.filter(l=>l.id!==ed.id);S.rec.push({id:uid(),...o})}}
       else{const fm=$('#f-forma').value,o=mode==='receita'?{kind:'renda',data,desc,valor,fonte:$('#f-fonte').value,acc}:{kind:'gasto',data,desc,valor,cat:$('#f-cat').value,forma:fm,parc:fm==='avista'?1:Math.max(1,Math.min(48,+$('#f-parc').value||1)),acc:fm==='avista'?acc:undefined};
-        if(ed?.type==='lanc'){const i=S.lanc.findIndex(l=>l.id===ed.id);S.lanc[i]={id:ed.id,...o}}else{if(ed?.type==='rec')S.rec=S.rec.filter(r=>r.id!==ed.id);S.lanc.push({id:uid(),...o})}}}}
+        if(ed?.type==='lanc'){const i=S.lanc.findIndex(l=>l.id===ed.id);const old=S.lanc[i];S.lanc[i]={id:ed.id,...o};if(old.due&&old.forma===o.forma&&old.data===o.data&&(old.parc||1)===(o.parc||1))S.lanc[i].due=old.due}else{if(ed?.type==='rec')S.rec=S.rec.filter(r=>r.id!==ed.id);S.lanc.push({id:uid(),...o})}}}}
   closeSheet();save();render()});
 $('#f-forma').addEventListener('change',syncForm);
+$('#f-desc').addEventListener('change',()=>{if(mode==='despesa'&&!editing&&$('#f-desc').value.trim()){const c=guessCat($('#f-desc').value,1);if(c)$('#f-cat').value=c}});
 
 function arm(b,fn,txt){if(b.dataset.armed){fn();return}const t=b.textContent;b.dataset.armed=1;b.textContent=txt||'Confirmar?';setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent=t}},4000)}
 $('#fdel').addEventListener('click',e=>{const b=e.currentTarget,ed=editing;if(!ed)return;
@@ -591,6 +619,118 @@ $('#fdel').addEventListener('click',e=>{const b=e.currentTarget,ed=editing;if(!e
     if(ed.type==='rec'){const r=S.rec.find(x=>x.id===id);if(cur<=r.inicio)S.rec=S.rec.filter(x=>x!==r);else r.fim=addM(cur,-1)}
     closeSheet();save();render()},ed.type==='cof'?'Excluir com todo o histórico?':ed.type==='rec'?'Confirmar: deixa de valer neste mês':'Confirmar exclusão?')});
 
+/* ---------- importar fatura ---------- */
+const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const KW=[['Alimentação','ifood|rappi|uber ?eats|ze delivery|aiqfome'],
+ ['Compras','mercado ?livre|mercadolivre|mercadopago\\*?ml|magalu|magazine|shopee|shein|aliexpress|americanas|casas bahia|ponto frio|renner|riachuelo|c ?& ?a\\b|cea |zara|centauro|netshoes|kabum|amazon(?! prime)|amazon marketplace|dafiti|havaianas|decathlon|ikea|tok ?stok|camicado'],
+ ['Lazer','netflix|spotify|disney|prime ?video|amazon prime|hbo|\\bmax\\b|globoplay|youtube|deezer|cinema|cinemark|ingresso|sympla|eventim|steam|playstation|xbox|nintendo|hotel|airbnb|booking|latam|\\bgol\\b|voegol|azul linhas|decolar|123 ?milhas|parque|teatro|show'],
+ ['Transporte','uber|99app|99 ?pop|99 tecnologia|cabify|posto|shell|ipiranga|petrobras|br mania|combustiv|auto ?posto|estapar|estacionamento|sem ?parar|conectcar|veloe|pedagio|\\bmetro\\b|localiza|movida|unidas|detran|ipva'],
+ ['Saúde','farmac|drogaria|droga ?raia|drogasil|pague menos|pacheco|panvel|nissei|hospital|clinica|laborat|odonto|dentist|unimed|hapvida|amil|bradesco saude|sulamerica|smart ?fit|academia|bodytech|bluefit|psicolog|fisioter'],
+ ['Educação','udemy|alura|hotmart|coursera|escola|faculdade|universidade|colegio|livraria|saraiva|leitura|curso|kiwify|duolingo'],
+ ['Pets','petz|cobasi|petshop|pet shop|petlove|veterin'],
+ ['Serviços','internet|fibra|telecom|\\bclaro\\b|\\bvivo\\b|\\btim\\b|\\boi\\b|google|apple\\.com|apple com|itunes|microsoft|adobe|icloud|dropbox|openai|chatgpt|anthropic|claude\\.ai|canva|\\bnet\\b|sky|lavanderia|cartorio|correios|paypal'],
+ ['Moradia','leroy|telhanorte|c ?& ?c\\b|madeiramadeira|enel|coelba|cemig|copel|light|sabesp|embasa|cedae|compesa|condominio|aluguel|comgas|ultragaz|liquigas|eletro'],
+ ['Impostos','\\biof\\b|darf|\\bdas\\b|receita federal|anuidade|tarifa'],
+ ['Alimentação','supermerc|mercado|mercearia|atacad|assai|carrefour|pao de acucar|extra |hortifruti|acougue|padaria|panific|restaur|lanchon|burger|mcdonald|\\bbk\\b|subway|pizza|acai|\\bcafe|starbucks|outback|coco bambu|sushi|churrasc|\\bbar\\b|confeitaria|doceria|sorvete|cacau show|chocolates|bistro|cozinha|food']];
+const KWRE=KW.map(([c,r])=>[c,new RegExp('(?:^|[^a-z0-9])(?:'+r+')')]);
+const catKey=t=>norm(t).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>w.length>1).slice(0,2).join(' ');
+function guessCat(t,soft){const k=catKey(t);if(k&&S.regras[k])return S.regras[k];const n=' '+norm(t).replace(/[*_]/g,' ')+' ';for(const[c,re]of KWRE)if(re.test(n))return c;return soft?null:'Outros'}
+function pnum(x){let t=String(x).trim();const neg=/^-|-$|^\(.*\)$|\bD$/.test(t.replace(/\s/g,''));t=t.replace(/[^\d.,]/g,'');if(!t)return NaN;
+  if(t.includes(',')&&t.includes('.'))t=t.lastIndexOf(',')>t.lastIndexOf('.')?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');
+  else if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+  const v=parseFloat(t);return neg?-v:v}
+const MAB=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function pdate(t,due){t=norm(String(t).trim());let m,y,mo,d;
+  if(m=t.match(/^(\d{4})-(\d{2})-(\d{2})/)){y=+m[1];mo=+m[2];d=+m[3]}
+  else if(m=t.match(/^(\d{4})(\d{2})(\d{2})/)){y=+m[1];mo=+m[2];d=+m[3]}
+  else if(m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/)){d=+m[1];mo=+m[2];y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):0}
+  else if(m=t.match(/^(\d{1,2})\s*(?:de\s*)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:\s*(?:de\s*)?(\d{4}))?/)){d=+m[1];mo=MAB.indexOf(m[2])+1;y=m[3]?+m[3]:0}
+  else return null;
+  if(!(mo>=1&&mo<=12&&d>=1&&d<=31))return null;
+  if(!y){y=+due.slice(0,4);if(mo>+due.slice(5))y--}
+  return`${y}-${pad(mo)}-${pad(Math.min(d,new Date(y,mo,0).getDate()))}`}
+function splitCSV(line,dl){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}else if(ch===dl&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())}
+function parseCSV(txt,due){
+  const L=txt.split(/\r?\n/).filter(l=>l.trim());if(!L.length)return[];
+  const dl=(L[0].split(';').length>L[0].split(',').length)?';':',';const rows=L.map(l=>splitCSV(l,dl));
+  let h=rows.findIndex(r=>r.some(c=>/^(data|date)/i.test(norm(c))));let di,de,dv;
+  if(h>=0){const H=rows[h].map(norm);di=H.findIndex(c=>/^(data|date)/.test(c));de=H.findIndex(c=>/title|descri|estabelec|lancamento|historico|nome|memo|detalhe/.test(c));dv=H.findIndex(c=>/valor.*r\$|amount|^valor|value|quantia/.test(c));if(dv<0)dv=H.findIndex(c=>/valor/.test(c))}
+  const out=[];
+  for(const r of rows.slice(h+1)){let dt,ds,v;
+    if(h>=0&&di>=0&&dv>=0){dt=pdate(r[di],due);v=pnum(r[dv]);ds=de>=0?r[de]:r.filter((c,i)=>i!==di&&i!==dv).sort((a,b)=>b.length-a.length)[0]}
+    else{dt=null;v=NaN;for(const c of r){if(!dt&&pdate(c,due)){dt=pdate(c,due);continue}}const nums=r.filter(c=>/\d[.,]\d{2}\b/.test(c)&&!pdate(c,due));v=nums.length?pnum(nums[nums.length-1]):NaN;ds=r.filter(c=>!pdate(c,due)&&!nums.includes(c)).sort((a,b)=>b.length-a.length)[0]}
+    if(dt&&!isNaN(v)&&ds)out.push({data:dt,desc:ds,v})}
+  return out.length?out:parseText(txt,due)}
+function parseOFX(txt,due){return txt.split(/<STMTTRN>/i).slice(1).map(b=>{const g=t=>(b.match(new RegExp('<'+t+'>([^<\\r\\n]+)','i'))||[])[1]?.trim();
+  return{data:pdate(g('DTPOSTED')||'',due),desc:g('MEMO')||g('NAME')||'Compra',v:pnum(g('TRNAMT')||'')}}).filter(r=>r.data&&!isNaN(r.v))}
+function parseText(txt,due){const out=[];
+  for(let ln of txt.split(/\r?\n/)){ln=ln.replace(/\s+/g,' ').trim();if(ln.length<8)continue;
+    const dm=ln.match(/^(\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?|\d{1,2}\s*(?:de\s*)?(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s*(?:de\s*)?\d{4})?)\s+(.+)$/i);if(!dm)continue;
+    const dt=pdate(dm[1],due);if(!dt)continue;
+    const vm=dm[2].match(/^(.*?)\s*(-\s*)?(?:R\$\s*)?(-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+\.\d{2})\s*(-|D|C)?$/i);if(!vm)continue;
+    let v=pnum(vm[3]);if(vm[2]||vm[4]==='-'||/^c$/i.test(vm[4]||''))v=-Math.abs(v);
+    const ds=vm[1].replace(/\s*R\$\s*$/,'').trim();if(!ds||/^(total|saldo|limite|pagamento minimo|valor da fatura)/i.test(norm(ds)))continue;
+    out.push({data:dt,desc:ds,v})}
+  return out}
+let IMP=null,PDFBUF=null;
+function buildRows(raw,src){
+  const due=$('#i-due').value,cid=$('#i-card').value;if(!raw.length){$('#i-msg').textContent='Não encontrei compras nesse conteúdo. Confira se é a fatura do cartão ou cole o texto.';IMP=null;renderImp();return}
+  const pos=raw.filter(r=>r.v>0).length,sign=pos>=raw.length-pos?1:-1;
+  const ex=(calc(due).fat[cid]?.items||[]).map(it=>({v:it.valor,used:false}));
+  const rows=raw.map(r=>{let desc=r.desc.replace(/\s+/g,' ').trim(),parc='';
+    const pm=desc.match(/\s*[-–]?\s*(?:parc(?:ela)?\.?\s*)?(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})\s*$/i);
+    if(pm&&+pm[1]>=1&&+pm[2]>=2&&+pm[2]<=48&&+pm[1]<=+pm[2]){parc=`${+pm[1]}/${+pm[2]}`;desc=desc.slice(0,pm.index).trim()}
+    const val=Math.abs(r.v),cred=r.v*sign<0||/pagamento|pgto|estorno|credito|reembolso|cashback|desconto|ajuste a credito/.test(norm(desc));
+    let dup=false;if(!cred){const e=ex.find(x=>!x.used&&Math.abs(x.v-val)<0.05);if(e){e.used=true;dup=true}}
+    return{data:r.data,desc,valor:val,parc,cat:guessCat(desc),cred,dup,sel:!cred&&!dup}});
+  IMP={rows,src,due,cid};$('#i-msg').textContent=`${rows.length} linhas lidas de ${src}.`;renderImp();$('#i-res').scrollIntoView({behavior:'smooth',block:'start'})}
+function readTextFile(f){return f.text()}
+async function loadPdfJs(){if(window.pdfjsLib)return window.pdfjsLib;await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
+async function readPdf(buf,password){const lib=await loadPdfJs();const doc=await lib.getDocument({data:buf.slice(0),password}).promise;let lines=[];
+  for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();const by={};
+    for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]/3);(by[y]=by[y]||[]).push(it)}
+    for(const y of Object.keys(by).map(Number).sort((a,b)=>b-a))lines.push(by[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str.trim()).join(' '))}
+  return lines.join('\n')}
+async function openPdf(){const pw=$('#i-pwv').value||undefined;$('#i-msg').textContent='Lendo o PDF…';
+  try{const t=await readPdf(PDFBUF,pw);$('#i-pw').hidden=true;$('#i-pwv').value='';buildRows(parseText(t,$('#i-due').value),'PDF')}
+  catch(e){if(e&&e.name==='PasswordException'){$('#i-pw').hidden=false;$('#i-msg').textContent=e.code===2?'Senha incorreta. Tente de novo.':'Este PDF pede senha.';$('#i-pwv').focus()}
+    else $('#i-msg').textContent=navigator.onLine===false?'Para ler PDF é preciso estar conectado à internet. Tente de novo online ou cole o texto.':'Não consegui ler este PDF. Tente exportar em CSV/OFX ou copie e cole o texto da fatura.'}}
+function defaultDue(cid){const c=card(cid);if(!c)return cur;const open=dueOf(c,today),closed=addM(open,-1);return closed>=TYM?closed:open}
+function renderImp(){
+  if(!S.cards.length){$('#i-res').innerHTML='<div class="box"><p style="margin:0">Cadastre primeiro um cartão em <b>Mais › Cartões de crédito</b>.</p><div class="row"><button class="pbtn" data-act="new" data-mode="cartao">+ Cadastrar cartão</button></div></div>';return}
+  const sel=$('#i-card'),pv=sel.value;sel.innerHTML=S.cards.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');sel.value=S.cards.some(c=>c.id===pv)?pv:S.cards[0].id;
+  if(!$('#i-due').value)$('#i-due').value=defaultDue(sel.value);
+  if(!IMP){$('#i-res').innerHTML='';return}
+  const R=IMP.rows,on=R.filter(r=>r.sel),tot=on.reduce((s,r)=>s+r.valor,0),compras=R.filter(r=>!r.cred).reduce((s,r)=>s+r.valor,0),cred=R.filter(r=>r.cred).reduce((s,r)=>s+r.valor,0),nd=R.filter(r=>r.dup).length;
+  const opts=c=>CATS.map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('');
+  $('#i-res').innerHTML=`<div class="tiles">${tile('pink','Compras na fatura',brl(compras),`${R.filter(r=>!r.cred).length} itens · vence em ${esc(mName(IMP.due))}`,'rose')}${tile('mint','Já lançados',String(nd),'desmarcados para não duplicar')}${tile('blue','Pagamentos e créditos',brl(cred),'não entram como gasto','teal')}${tile('yel','Selecionados',brl(tot),`${on.length} gastos para lançar`)}</div>
+   <div class="row"><button class="pbtn gh" data-act="iall" data-v="1">Marcar todos</button><button class="pbtn gh" data-act="iall" data-v="0">Desmarcar todos</button></div>
+   <div class="list" style="margin-top:12px">${R.map((r,i)=>`<div class="ir${r.sel?'':' off'}"><input type="checkbox" data-ir="sel" data-i="${i}" ${r.sel?'checked':''} aria-label="Lançar ${esc(r.desc)}">
+     <div><input class="dsc" data-ir="desc" data-i="${i}" value="${esc(r.desc)}" aria-label="Descrição"><div class="mt"><span class="num">${r.data.slice(8)}/${r.data.slice(5,7)}</span><label>parcela <input class="pc num" data-ir="parc" data-i="${i}" value="${esc(r.parc)}" placeholder="—" inputmode="numeric" aria-label="Parcela, ex. 3/10"></label>${r.dup?'<span class="tg d">já lançado</span>':''}${r.cred?'<span class="tg c">pagamento/crédito</span>':''}</div></div>
+     <div class="vl num" style="${r.cred?'color:var(--teal)':''}">${r.cred?'+ ':''}${esc(brl(r.valor))}</div>
+     <select data-ir="cat" data-i="${i}" aria-label="Categoria de ${esc(r.desc)}">${opts(r.cat)}</select></div>`).join('')}</div>
+   <div class="ibar"><span><b class="num">${on.length}</b> gastos · <b class="num">${esc(brl(tot))}</b></span><button class="pbtn" data-act="iconfirm" ${on.length?'':'disabled'}>Lançar na fatura de ${esc(MES[+IMP.due.slice(5)-1])}</button></div>
+   <p class="note">Compras parceladas (ex.: 3/10) entram com todas as parcelas: as próximas aparecem nas faturas seguintes. As categorias que você escolher aqui são lembradas nas próximas importações.</p>`;
+}
+function confirmImp(){const{rows,due,cid}=IMP;let n=0;
+  for(const r of rows){if(!r.sel)continue;const pm=String(r.parc).match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/);let k=1,np=1;if(pm&&+pm[2]>=2&&+pm[1]>=1&&+pm[1]<=+pm[2]){k=+pm[1];np=+pm[2]}
+    S.lanc.push({id:uid(),kind:'gasto',data:r.data,desc:r.desc.trim()||'Compra',valor:Math.round(r.valor*np*100)/100,cat:r.cat,forma:cid,parc:np,due:addM(due,-(k-1)),imp:1});n++;
+    const ck=catKey(r.desc);if(ck)S.regras[ck]=r.cat}
+  IMP=null;$('#i-msg').textContent='';save();cur=due;go('agenda');stat(`✓ ${n} gastos lançados na fatura ${card(cid).nome} de ${MES[+due.slice(5)-1]}.`)}
+$('#i-card').addEventListener('change',()=>{$('#i-due').value=defaultDue($('#i-card').value);if(IMP){IMP.cid=$('#i-card').value;IMP=null;$('#i-msg').textContent='Cartão trocado: escolha o arquivo de novo.';renderImp()}});
+$('#i-due').addEventListener('change',()=>{if(IMP){IMP=null;$('#i-msg').textContent='Mês trocado: escolha o arquivo de novo.';renderImp()}});
+$('#i-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#i-msg').textContent='Lendo '+f.name+'…';$('#i-pw').hidden=true;
+  const fm=f.name.match(/(20\d{2})-(\d{2})-\d{2}/);if(fm&&/\.csv$/i.test(f.name)){$('#i-due').value=`${fm[1]}-${fm[2]}`}
+  try{if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){PDFBUF=new Uint8Array(await f.arrayBuffer());await openPdf();return}
+    const t=await f.text(),due=$('#i-due').value;
+    buildRows(/<OFX>|<STMTTRN>/i.test(t)?parseOFX(t,due):/\.(csv)$/i.test(f.name)||/[;,]/.test(t.split('\n')[0])?parseCSV(t,due):parseText(t,due),f.name)}
+  catch(x){$('#i-msg').textContent='Não consegui ler esse arquivo. Tente outro formato ou cole o texto.'}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.ir||!IMP)return;const r=IMP.rows[+t.dataset.i];if(t.dataset.ir==='desc')r.desc=t.value;if(t.dataset.ir==='parc')r.parc=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.ir||!IMP)return;const r=IMP.rows[+t.dataset.i];
+  if(t.dataset.ir==='sel'){r.sel=t.checked;renderImp()}
+  if(t.dataset.ir==='cat'){r.cat=t.value;const k=catKey(r.desc);IMP.rows.forEach((x,j)=>{if(j!==+t.dataset.i&&catKey(x.desc)===k)x.cat=t.value});renderImp()}});
+
 /* ---------- ações ---------- */
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
@@ -599,6 +739,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(a==='mprev'||a==='mnext'||a==='mhoje'){cur=a==='mhoje'?TYM:addM(cur,a==='mprev'?-1:1);render();return}
   if(a==='close'){closeSheet();return}
+  if(a==='itxt'){const t=$('#i-txt').value;if(!t.trim()){$('#i-msg').textContent='Cole o texto da fatura primeiro.';return}buildRows(/<STMTTRN>/i.test(t)?parseOFX(t,$('#i-due').value):parseText(t,$('#i-due').value),'texto colado');return}
+  if(a==='ipdf'){if(PDFBUF)openPdf();return}
+  if(a==='iall'){if(IMP){IMP.rows.forEach(r=>{if(!r.cred)r.sel=b.dataset.v==='1'});renderImp()}return}
+  if(a==='iconfirm'){if(IMP)confirmImp();return}
   if(a==='new'){openSheet(b.dataset.mode);return}
   if(a==='guardar'){openSheet('guardar');$('#f-cof').value=id;$('#f-dir').value=b.dataset.dir;$('#stitle').textContent=b.dataset.dir==='1'?'Guardar dinheiro':'Resgatar dinheiro';return}
   if(a==='editlanc')startEdit('lanc',id);if(a==='editmov')startEdit('mov',id);if(a==='editrec')startEdit('rec',id);
