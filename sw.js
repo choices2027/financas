@@ -1,6 +1,6 @@
 // Funciona sem internet: guarda os arquivos do app no aparelho.
 // Ao publicar uma versão nova, aumente o número abaixo.
-const VERSAO = 'financas-v1';
+const VERSAO = 'financas-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

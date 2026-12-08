@@ -63,8 +63,23 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .vr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:6px 0}.vr .num{text-align:right;font-weight:600}
 .hs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 6px}.hs>*{flex:0 0 min(78%,250px);scroll-snap-align:start}
 .note{font-size:13px;color:var(--mut);margin:14px 4px 0}
-.cat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.8em 2.6em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.cat{display:grid;grid-template-columns:9em minmax(0,1fr) 6.8em 2.6em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
 .cat .num{text-align:right}
+.gm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gm .lb{font-size:14px;color:var(--mut)}.gm .gv{font-size:clamp(20px,4.5vw,26px);font-weight:800;margin:2px 0}.gm .s{font-size:13px;color:var(--mut)}
+.cov{position:relative;margin:22px 0 34px}.cov .bar{height:16px;border-radius:9px}
+.cov .mk{position:absolute;top:-4px;height:24px;border-left:2px dashed var(--ink);opacity:.55}
+.cov .ml{position:absolute;top:26px;font-size:12px;color:var(--mut);transform:translateX(-50%);white-space:nowrap}.cov .ml.end{transform:translateX(-100%)}
+.f6{position:relative;height:220px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;border-bottom:1px solid var(--line);margin-top:10px}
+.f6 .m{display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%}
+.f6 .m i{display:block;width:30%;max-width:18px;border-radius:5px 5px 0 0;min-height:1px}
+.f6 .avg{position:absolute;left:0;right:0;border-top:2px dashed var(--rose);pointer-events:none}
+.f6 .avg span{position:absolute;right:0;bottom:3px;font-size:11.5px;color:var(--rose);background:var(--card);padding:0 4px;border-radius:4px;font-weight:600}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}.t6{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}.t6 th,.t6 td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.t6 th{font-weight:600;color:var(--mut);font-size:12.5px;border-top:0}.t6 td:first-child,.t6 th:first-child{text-align:left}.t6 tr.cur td{font-weight:700}
+.cat .bar{position:relative;overflow:visible}.cat .bar i{border-radius:6px}.cat .mk{position:absolute;top:-4px;height:18px;border-left:2px solid var(--ink)}
+.cat .avgt{display:block;font-size:12px;color:var(--mut);text-align:left}
+@media(max-width:560px){.t6{font-size:13px}.t6 th,.t6 td{padding:7px 4px}.gm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gm>div:first-child{grid-column:1/-1}}
 @media(max-width:480px){.cat{grid-template-columns:6.5em minmax(0,1fr) 6.4em}.cat .p{display:none}.vr{grid-template-columns:5.6em minmax(0,1fr) 6.8em}}
 </style>
 <main class="wrap">
@@ -80,13 +95,20 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <ol style="margin:10px 0 0;padding-left:20px;line-height:1.7"><li>Em <b>Mais</b>, renomeie a conta principal e informe o saldo atual; adicione as outras contas.</li><li>Ainda em <b>Mais</b>, cadastre seus cartões (dia de fechamento e de vencimento).</li><li>Toque em <b>+</b> › Receita e lance o salário do concurso marcando “Repete todo mês”. Depois, as contas mensais.</li></ol>
     <div class="row"><button class="pbtn gh" data-act="exemplo">Ver com dados de exemplo</button></div></div>
   <div class="tiles" id="tiles"></div>
+  <h2 class="sh">Gasto médio × reserva de emergência</h2>
+  <div class="box" id="gmr"></div>
+  <h2 class="sh">Últimos 6 meses</h2>
+  <div class="box"><div class="f6" id="f6" role="img" aria-label="Renda do concurso, renda autônoma e saídas nos últimos seis meses"></div><div class="tlab" id="f6lab"></div>
+    <div class="leg"><span><i style="background:var(--teal)"></i>Concurso</span><span><i style="background:var(--blue)"></i>Autônomo</span><span><i style="background:var(--rose)"></i>Saídas</span><span><i style="background:none;border-top:2px dashed var(--rose);border-radius:0;height:0"></i>Gasto médio</span></div>
+    <div class="scroll"><table class="t6" id="t6"></table></div></div>
   <h2 class="sh">Renda por vínculo</h2>
   <div class="box" id="vinc"></div>
   <h2 class="sh">Reservas e cofrinhos <button data-go="planejar">Ver todos</button></h2>
   <div class="hs" id="cofmini"></div>
   <h2 class="sh">Faturas do mês <button data-go="agenda">Agenda</button></h2>
   <div class="tiles" id="fats" style="margin-top:8px"></div>
-  <h2 class="sh">Para onde foi o dinheiro</h2>
+  <h2 class="sh">Gastos por categoria</h2>
+  <p class="mut small" style="margin:0 2px">Barra = este mês · traço = média dos 6 meses anteriores.</p>
   <div class="box" id="cats"></div>
 </section>
 
@@ -157,10 +179,6 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <h2 class="sh">Reservas e cofrinhos</h2>
   <p class="mut small" style="margin:0 2px">Reservas protegem você (emergência, impostos do autônomo); cofrinhos são para objetivos (viagem, carro).</p>
   <div class="cofs" id="cofs"></div>
-  <h2 class="sh">Últimos seis meses</h2>
-  <div class="box"><div class="trend" id="trend" role="img" aria-label="Receitas por vínculo e despesas nos últimos seis meses"></div><div class="tlab" id="tlab"></div>
-    <div class="leg"><span><i style="background:var(--teal)"></i>Concurso</span><span><i style="background:var(--blue)"></i>Autônomo</span><span><i style="background:var(--rose)"></i>Despesas</span><span><i style="background:var(--lav)"></i>Guardado</span></div>
-    <p class="small" id="tins" style="margin:12px 0 0"></p></div>
 </section>
 
 <style>
@@ -247,6 +265,7 @@ textarea{width:100%;height:100px;border:1px solid var(--line);border-radius:12px
     <label data-m="cartao">Dia de vencimento<input id="f-vence" type="number" min="1" max="31" inputmode="numeric"></label>
     <label data-m="cofrinho">Tipo<select id="f-tipo"><option value="reserva">Reserva</option><option value="cofrinho">Cofrinho (objetivo)</option></select></label>
     <label data-m="cofrinho">Prazo (opcional)<input id="f-prazo" type="month"></label>
+    <label class="ck w" data-m="cofrinho"><input type="checkbox" id="f-emerg"> Esta é a minha reserva de emergência</label>
     <label data-m="cofrinho" id="w-ini">Já tenho guardado (R$)<input id="f-ini" inputmode="decimal" placeholder="0,00"></label>
     <div class="w" data-m="cofrinho"><div class="small mut" style="margin-bottom:6px">Cor</div><div class="cores" id="f-cores"></div></div>
     <label class="ck w" data-m="receita"><input type="checkbox" id="f-rec"> Repete todo mês (ex.: salário do concurso)</label>
@@ -372,7 +391,9 @@ function balances(noIni){
 }
 const cofSaldo=id=>S.movs.filter(m=>m.cof===id).reduce((s,m)=>s+m.valor,0);
 function debt(){let d=0;for(let i=0;i<48;i++){const R=calc(addM(TYM,i));for(const id in R.fat)if(!R.fat[id].ok)for(const it of R.fat[id].items)if(it.dt<=today)d+=it.valor}return d}
-function custo(){let s=0,n=0;for(let i=1;i<=3;i++){const v=calc(addM(TYM,-i)).said;if(v){s+=v;n++}}return n?s/n:calc(TYM).said}
+function media(ref){let s=0,n=0;for(let i=1;i<=6;i++){const v=calc(addM(ref,-i)).said;if(v){s+=v;n++}}return{v:n?s/n:calc(ref).said,n}}
+const custo=()=>media(TYM).v;
+const emerg=()=>S.cofs.find(k=>k.emerg)||S.cofs.find(k=>k.tipo==='reserva'&&/emerg/i.test(k.nome));
 
 let ui={};try{ui=JSON.parse(localStorage.getItem('fin-ui2')||'{}')}catch(e){}
 let cur=ui.cur||TYM,view=VIEWS[location.hash.slice(1)]?location.hash.slice(1):(VIEWS[ui.view]?ui.view:'inicio'),filt='tudo',mode='despesa',editing=null;
@@ -382,7 +403,7 @@ const tile=(bg,lb,v,s,col)=>`<div class="tile${bg?' c':''}" style="${bg?`backgro
 const cofCard=(k,full)=>{const s=cofSaldo(k.id),p=k.meta?Math.min(100,s/k.meta*100):0;
   let info='';if(k.meta&&s<k.meta&&k.prazo){const n=Math.max(1,(+k.prazo.slice(0,4)-+TYM.slice(0,4))*12+(+k.prazo.slice(5)-+TYM.slice(5)));info=`Guarde ${brl0((k.meta-s)/n)} por mês para chegar até ${mShort(k.prazo).toLowerCase()}`}
   else if(k.meta&&s>=k.meta)info='Meta atingida 🎉'.replace(' 🎉','!');
-  if(k.tipo==='reserva'&&/emerg/i.test(k.nome)){const c=custo();if(c)info=`Cobre ${(s/c).toFixed(1).replace('.',',')} meses do seu custo de vida · `+info}
+  if(k===emerg()){const c=custo();if(c)info=`Cobre ${(s/c).toFixed(1).replace('.',',')} meses do seu custo de vida · `+info}
   if(!full)return`<div class="mini" style="background:var(--${esc(k.cor||'lav')})"><div class="small">${esc(k.nome)}</div><div class="v num">${esc(brl0(s))}</div><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><div class="small" style="margin-top:6px;opacity:.8">${k.meta?`${Math.round(p)}% de ${esc(brl0(k.meta))}`:'sem meta'}</div></div>`;
   return`<div class="cof" style="background:var(--${esc(k.cor||'lav')})"><span class="tp">${k.tipo==='reserva'?'Reserva':'Cofrinho'}</span><h3>${esc(k.nome)}</h3><div class="v num">${esc(brl(s))}</div>
   <div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><div class="s">${k.meta?`${Math.round(p)}% de ${esc(brl(k.meta))}`:'Sem meta definida'}</div>${info?`<div class="s" style="margin-top:4px">${esc(info)}</div>`:''}
@@ -407,8 +428,33 @@ function renderInicio(){
   $('#cofmini').innerHTML=S.cofs.map(k=>cofCard(k,0)).join('')+`<button class="addc" data-act="new" data-mode="cofrinho">+ Novo cofrinho</button>`;
   const fs=Object.entries(R.fat);
   $('#fats').innerHTML=fs.length?fs.map(([id,f])=>tile('',`Fatura ${esc(card(id).nome)}`,brl(f.tot),`${f.ok?'Paga':'Vence dia '+pad(f.dia)} · ${f.items.length} itens`,f.ok?'teal':'')).join(''):'<div class="tile mut">Nenhuma fatura neste mês.</div>';
-  const g={};let t=0;for(const s of R.saidas){g[s.cat]=(g[s.cat]||0)+s.valor;t+=s.valor}const a=Object.entries(g).sort((x,y)=>y[1]-x[1]),cm=a[0]?.[1]||1;
-  $('#cats').innerHTML=a.length?a.map(([c,v])=>`<div class="cat"><span>${esc(c)}</span><span class="bar"><i style="width:${(v/cm*100).toFixed(1)}%;background:var(--rose)"></i></span><span class="num">${esc(brl(v))}</span><span class="p small mut num" style="text-align:right">${pct(v,t)}%</span></div>`).join(''):'<p class="empty">Sem despesas neste mês.</p>';
+  const g={};let t=0;for(const x of R.saidas){g[x.cat]=(g[x.cat]||0)+x.valor;t+=x.valor}
+  const ga={};let na=0;for(let i=1;i<=6;i++){const x=calc(addM(cur,-i));if(!x.said)continue;na++;for(const y of x.saidas)ga[y.cat]=(ga[y.cat]||0)+y.valor}
+  for(const k in ga)ga[k]/=na;const ks=[...new Set([...Object.keys(g),...Object.keys(ga)])].sort((x,y)=>(g[y]||0)-(g[x]||0)||(ga[y]||0)-(ga[x]||0));
+  const cm=Math.max(1,...ks.map(k=>Math.max(g[k]||0,ga[k]||0)));
+  $('#cats').innerHTML=ks.length?ks.map(k=>{const v=g[k]||0,m=ga[k]||0,up=na&&m&&v>m*1.15;return`<div class="cat"><span>${esc(k)}${na?`<span class="avgt num">${m?'média '+esc(brl0(m)):'sem histórico'}</span>`:''}</span><span class="bar"><i style="width:${(v/cm*100).toFixed(1)}%;background:var(--rose)"></i>${na&&m?`<b class="mk" style="left:${(m/cm*100).toFixed(1)}%" title="Média ${esc(brl(m))}"></b>`:''}</span><span class="num" style="${up?'color:var(--rose);font-weight:700':''}">${esc(brl(v))}</span><span class="p small mut num" style="text-align:right">${pct(v,t)}%</span></div>`}).join('')+(na?`<p class="small mut" style="margin:10px 0 0">Em vermelho: categorias mais de 15% acima da média.</p>`:''):'<p class="empty">Sem despesas neste mês.</p>';
+  renderGM(R);render6();
+}
+
+function renderGM(R){
+  const M=media(cur),em=emerg(),res=em?cofSaldo(em.id):0,cov=M.v?res/M.v:0,dif=M.v?(R.said-M.v)/M.v*100:0,sc=Math.max(12,Math.ceil(cov)),f=v=>v.toFixed(1).replace('.',',');
+  let dep=0;if(em)for(const x of S.movs)if(x.cof===em.id&&x.acc&&x.data.slice(0,7)>=addM(cur,-2)&&x.data.slice(0,7)<=cur)dep+=x.valor;dep/=3;
+  const falta=Math.max(0,6*M.v-res);
+  const mk=(n,l,end)=>`<b class="mk" style="left:${n/sc*100}%"></b><span class="ml${end?' end':''}" style="left:${n/sc*100}%">${l}</span>`;
+  $('#gmr').innerHTML=`<div class="gm">
+    <div><div class="lb">Gasto médio mensal</div><div class="gv num">${esc(brl(M.v))}</div><div class="s">${M.n?`média de ${M.n} ${M.n>1?'meses':'mês'} antes de ${esc(MES[+cur.slice(5)-1])}`:'ainda sem meses anteriores'} · este mês ${esc(brl(R.said))}${M.n&&M.v?` (<b style="color:var(--${dif>0?'rose':'teal'})">${dif>0?'+':''}${Math.round(dif)}%</b>)`:''}</div></div>
+    <div><div class="lb">Reserva de emergência</div><div class="gv num">${esc(brl(res))}</div><div class="s">${em?(/emerg/i.test(em.nome)?'guardada para imprevistos':esc(em.nome)):'nenhuma reserva marcada'}</div></div>
+    <div><div class="lb">Cobertura</div><div class="gv num" style="color:var(--${cov>=6?'teal':cov>=3?'ink':'rose'})">${f(cov)} meses</div><div class="s">vivendo só da reserva</div></div></div>
+    <div class="cov"><div class="bar"><i style="width:${Math.min(100,cov/sc*100)}%;background:var(--${cov>=6?'teal':cov>=3?'yel':'rose'})"></i></div>${mk(3,'3 meses')}${mk(6,'6 meses')}${mk(sc,sc+' meses',1)}</div>
+    <p class="small" style="margin:0">${!em?'Crie uma reserva e marque “Esta é a minha reserva de emergência” para comparar com seu gasto médio.':cov>=6?`Sua reserva já cobre ${f(cov)} meses do seu gasto médio — acima de 6 meses, um patamar comum para quem tem parte da renda variável.`:`Faltam <b class="num">${esc(brl(falta))}</b> para a reserva cobrir 6 meses do seu gasto médio (${esc(brl(6*M.v))}).${dep>0?` No ritmo dos últimos 3 meses (${esc(brl0(dep))}/mês), leva cerca de ${Math.ceil(falta/dep)} meses.`:' Você não guardou nela nos últimos 3 meses.'}`}</p>
+    ${em?'':'<div class="row"><button class="pbtn gh" data-act="new" data-mode="cofrinho">+ Criar reserva de emergência</button></div>'}`;
+}
+function render6(){
+  const ms=[5,4,3,2,1,0].map(i=>addM(cur,-i)),cs=ms.map(calc),M=media(cur).v,mx=Math.max(1,M,...cs.map(x=>Math.max(x.conc,x.aut,x.said))),H=210;
+  $('#f6').innerHTML=cs.map((x,i)=>`<div class="m" title="${esc(mShort(ms[i]))}: concurso ${esc(brl(x.conc))} · autônomo ${esc(brl(x.aut))} · saídas ${esc(brl(x.said))}"><i style="height:${x.conc/mx*H}px;background:var(--teal)"></i><i style="height:${x.aut/mx*H}px;background:var(--blue)"></i><i style="height:${x.said/mx*H}px;background:var(--rose)"></i></div>`).join('')
+    +(M?`<div class="avg" style="bottom:${M/mx*H}px"><span>média ${esc(brl0(M))}</span></div>`:'');
+  $('#f6lab').innerHTML=ms.map((m,i)=>`<span style="${i===5?'color:var(--ink);font-weight:700':''}">${MES[+m.slice(5)-1].slice(0,3)}</span>`).join('');
+  $('#t6').innerHTML='<tr><th>Mês</th><th>Concurso</th><th>Autônomo</th><th>Saídas</th><th>Sobra</th></tr>'+cs.map((x,i)=>`<tr class="${i===5?'cur':''}"><td>${MES[+ms[i].slice(5)-1].slice(0,3)}</td><td class="num">${esc(brl0(x.conc))}</td><td class="num">${esc(brl0(x.aut))}</td><td class="num">${esc(brl0(x.said))}</td><td class="num" style="color:var(--${x.entr-x.said<0?'rose':'teal'})">${esc(brl0(x.entr-x.said))}</td></tr>`).join('');
 }
 
 function renderLanc(){
@@ -447,15 +493,10 @@ function renderAgenda(){
 }
 
 function renderPlanejar(){
-  const guard=S.cofs.reduce((s,k)=>s+cofSaldo(k.id),0),c=custo(),em=S.cofs.find(k=>k.tipo==='reserva'&&/emerg/i.test(k.nome)),R=calc(cur);
+  const guard=S.cofs.reduce((s,k)=>s+cofSaldo(k.id),0),c=custo(),em=emerg(),R=calc(cur);
   $('#ptiles').innerHTML=tile('lav','Total guardado',brl(guard),`${S.cofs.length} reservas e cofrinhos`)+tile('yel','Guardado no mês',brl(R.guard),`${pct(R.guard,R.entr)}% da renda`)
-    +tile('','Custo de vida médio',brl(c),'despesas dos últimos 3 meses')+tile('mint','Reserva ideal',brl(c*6),em?`Hoje cobre ${(cofSaldo(em.id)/(c||1)).toFixed(1).replace('.',',')} meses`:'6 meses de custo; crie uma reserva');
+    +tile('','Custo de vida médio',brl(c),'média dos últimos 6 meses')+tile('mint','Reserva ideal',brl(c*6),em?`Hoje cobre ${(cofSaldo(em.id)/(c||1)).toFixed(1).replace('.',',')} meses`:'6 meses de custo; crie uma reserva');
   $('#cofs').innerHTML=S.cofs.map(k=>cofCard(k,1)).join('')+`<button class="addc" data-act="new" data-mode="cofrinho">+ Nova reserva ou cofrinho</button>`;
-  const ms=[5,4,3,2,1,0].map(i=>addM(cur,-i)),cs=ms.map(calc),mx=Math.max(1,...cs.map(x=>Math.max(x.entr,x.said+Math.max(0,x.guard))));
-  $('#trend').innerHTML=cs.map(x=>`<div class="tm" title="Receitas ${esc(brl(x.entr))} · Despesas ${esc(brl(x.said))} · Guardado ${esc(brl(x.guard))}"><div class="col"><i style="height:${x.conc/mx*190}px;background:var(--teal)"></i><i style="height:${x.aut/mx*190}px;background:var(--blue)"></i></div><div class="col"><i style="height:${x.said/mx*190}px;background:var(--rose)"></i><i style="height:${Math.max(0,x.guard)/mx*190}px;background:var(--lav)"></i></div></div>`).join('');
-  $('#tlab').innerHTML=ms.map((m,i)=>`<span style="${i===5?'color:var(--ink);font-weight:700':''}">${MES[+m.slice(5)-1].slice(0,3)}</span>`).join('');
-  const ok=cs.filter(x=>x.entr),sob=ok.reduce((s,x)=>s+x.entr-x.said,0);
-  $('#tins').textContent=ok.length?`Nesses meses sobraram ${brl(sob)} depois das despesas (${brl0(sob/ok.length)} por mês em média), e você guardou ${brl(cs.reduce((s,x)=>s+x.guard,0))}.`:'';
 }
 
 function renderMais(){
@@ -514,7 +555,7 @@ function startEdit(type,id){
   if(type==='mov'){const x=S.movs.find(v=>v.id===id);openSheet('guardar',{type,id});set('#f-cof',x.cof);set('#f-dir',x.valor<0?'-1':'1');set('#f-valor',v2(Math.abs(x.valor)));set('#f-data',x.data);if(x.acc)set('#f-acc',accOf(x.acc))}
   if(type==='cartao'){const c=card(id);openSheet('cartao',{type,id});set('#f-desc',c.nome);set('#f-fecha',c.fecha);set('#f-vence',c.vence);set('#f-acc',accOf(c.acc))}
   if(type==='banco'){const a=S.accs.find(x=>x.id===id);openSheet('banco',{type,id});set('#f-desc',a.nome);set('#f-valor',v2(balances()[id]))}
-  if(type==='cof'){const k=cofOf(id);openSheet('cofrinho',{type,id});set('#f-desc',k.nome);set('#f-valor',k.meta?v2(k.meta):'');set('#f-tipo',k.tipo);set('#f-prazo',k.prazo||'');const r=$(`#f-cores input[value="${k.cor}"]`);if(r)r.checked=true}
+  if(type==='cof'){const k=cofOf(id);openSheet('cofrinho',{type,id});set('#f-desc',k.nome);set('#f-valor',k.meta?v2(k.meta):'');set('#f-tipo',k.tipo);$('#f-emerg').checked=k===emerg();set('#f-prazo',k.prazo||'');const r=$(`#f-cores input[value="${k.cor}"]`);if(r)r.checked=true}
   syncForm()}
 
 $('#form').addEventListener('submit',e=>{e.preventDefault();
@@ -523,7 +564,7 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
   if(mode!=='guardar'&&!desc)return err('Preencha o nome ou a descrição.');
   if(mode==='cartao'){const fe=+$('#f-fecha').value,ve=+$('#f-vence').value;if(!(fe>=1&&fe<=31&&ve>=1&&ve<=31))return err('Informe os dias de fechamento e vencimento (1 a 31).');upsert(S.cards,{nome:desc,fecha:fe,vence:ve,acc})}
   else if(mode==='banco'){const v=isNaN(valor)?0:valor;if(ed){const a=S.accs.find(x=>x.id===ed.id);a.nome=desc;a.ini=v-balances(true)[a.id]}else S.accs.push({id:uid(),nome:desc,ini:v})}
-  else if(mode==='cofrinho'){const meta=isNaN(valor)?0:valor,o={nome:desc,tipo:$('#f-tipo').value,meta,prazo:$('#f-prazo').value||'',cor:$('#f-cores input:checked')?.value||'lav'};
+  else if(mode==='cofrinho'){const meta=isNaN(valor)?0:valor,o={nome:desc,tipo:$('#f-tipo').value,meta,prazo:$('#f-prazo').value||'',cor:$('#f-cores input:checked')?.value||'lav',emerg:$('#f-emerg').checked};if(o.emerg)for(const k of S.cofs)k.emerg=false;
     if(ed)Object.assign(cofOf(ed.id),o);else{const id=uid();S.cofs.push({id,...o});const ini=num($('#f-ini').value);if(ini>0)S.movs.push({id:uid(),cof:id,acc:null,valor:ini,data:today,desc:'Saldo inicial'})}}
   else{if(!(valor>0))return err('Informe um valor maior que zero.');
     if(mode==='guardar'){if(!data)return err('Escolha a data.');const o={cof:$('#f-cof').value,valor:valor*+$('#f-dir').value,data,acc};if(ed){const x=S.movs.find(v=>v.id===ed.id);if(!x.acc&&x.desc)o.acc=null;Object.assign(x,o)}else S.movs.push({id:uid(),...o})}
